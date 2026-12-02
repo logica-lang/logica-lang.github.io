@@ -4,3 +4,6 @@ node_modules
 .vscode
 dist
 .ipynb_checkpoints
+
+# External model distributions, never committed with the site.
+/docs/public/models/

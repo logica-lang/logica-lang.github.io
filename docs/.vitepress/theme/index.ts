@@ -6,13 +6,15 @@ import './style.css'
 import ContributorsList from '../components/ContributorsList.vue'
 import Publication from '../components/Publication.vue'
 import GitHubStars from '../components/GitHubStars.vue'
+import LogicaAssistant from '../components/LogicaAssistant.vue'
 
 export default {
   extends: DefaultTheme,
   Layout: () => {
     return h(DefaultTheme.Layout, null, {
       // https://vitepress.dev/guide/extending-default-theme#layout-slots
-      'nav-bar-content-after': () => h(GitHubStars)
+      'nav-bar-content-after': () => h(GitHubStars),
+      'layout-bottom': () => h(LogicaAssistant)
     })
   },
   enhanceApp({ app, router, siteData }) {
