@@ -16,10 +16,10 @@ Describe what you want to find in your data. **Ask Logica**, the assistant at th
 
 ## Try it locally in your browser
 
-1. Open the assistant and choose **Download & load model**. The first download is about 900 MB. Your browser may cache the model for later visits.
-2. Expand **Database context** and enter your database name, tables, column names, types and relationships. You do not need to connect a database or upload its rows.
+1. Open the assistant and press **Start**. The first download is about 900 MB. Your browser may cache the model for later visits.
+2. Paste your tables, column names, types and relationships into the **Schema** box. You do not need to connect a database or upload its rows.
 3. Ask a complete question. The assistant streams a Logica draft with a final `Report` predicate.
-4. Review the draft, then copy it or download a `.l` file. Nothing is executed automatically.
+4. Review the draft, then copy it. Nothing is executed automatically.
 
 The **Try an example** button fills an original community-workshops schema and a sample question. Adapt that format to your own tables. Each request uses the current schema and that question; earlier chat turns are displayed for convenience but are not included in the model prompt.
 
@@ -27,7 +27,7 @@ The **Try an example** button fills an original community-workshops schema and a
 
 Generation runs on your device with WebGPU. Questions, schemas and drafts are kept in memory only: the assistant does not send them to a server, save them in browser storage or add them to analytics. Closing the panel preserves the session; reloading or leaving the site clears it. Downloading the model does contact the configured asset host.
 
-Use **Stop** to interrupt loading or generation. Stopping terminates the worker; load the model again to continue. **Unload** releases model resources while retaining the current conversation. Cached model files may remain in your browser.
+Use **Cancel** or the stop button to interrupt loading or generation; press **Start** again to continue. Cached model files may remain in your browser.
 
 ## Browser support and draft quality
 
