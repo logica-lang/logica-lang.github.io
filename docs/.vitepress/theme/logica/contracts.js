@@ -40,9 +40,9 @@ export function resolveModelRecord(record, configURL) {
     overrides: { ...record.overrides, context_window_size: CONTEXT_TOKENS } }
 }
 
-// An original illustration, not a benchmark question or schema.
+// The classic company salary example (employees and departments), written for this UI.
 export const EXAMPLE = Object.freeze({
-  databaseName: 'community_workshops',
-  schema: 'Tables:\n- workshops\n  - workshop_id -> workshop_id: number (primary key)\n  - title -> title: text\n  - capacity -> capacity: number\n  - category -> category: text',
-  question: 'Which workshops have a capacity of at least 12? List their titles and capacities, largest capacity first.',
+  databaseName: 'company',
+  schema: 'Tables:\n- employees\n  - employee_id -> employee_id: number (primary key)\n  - name -> name: text\n  - job_title -> job_title: text\n  - salary -> salary: number\n  - hire_date -> hire_date: time\n  - department_id -> department_id: number\n- departments\n  - department_id -> department_id: number (primary key)\n  - name -> name: text\n  - location -> location: text\nForeign keys:\n- employees.department_id -> departments.department_id',
+  question: 'What is the average salary in each department? Show the department name and average salary, highest first.',
 })

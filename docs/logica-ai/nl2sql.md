@@ -17,11 +17,11 @@ Describe what you want to find in your data. **Ask Logica**, the assistant at th
 ## Try it locally in your browser
 
 1. Open the assistant and press **Start**. The first download is about 900 MB. Your browser may cache the model for later visits.
-2. Paste your tables, column names, types and relationships into the **Schema** box. You do not need to connect a database or upload its rows.
+2. Press **Run example** to try a sample company database, or choose **Use my own tables** and paste your tables, columns and relationships. You do not need to connect a database or upload its rows.
 3. Ask a complete question. The assistant streams a Logica draft with a final `Report` predicate.
 4. Review the draft, then copy it. Nothing is executed automatically.
 
-The **Try an example** button fills an original community-workshops schema and a sample question. Adapt that format to your own tables. Each request uses the current schema and that question; earlier chat turns are displayed for convenience but are not included in the model prompt.
+The example uses a company salary database with `employees` and `departments` tables. Each request uses the current schema and that question; earlier chat turns are displayed for convenience but are not included in the model prompt.
 
 ## Your data stays in the tab
 

@@ -44,8 +44,9 @@ test('invalid model URLs, unsupported records and changed context fail before lo
 
 test('example is original and describes schema identifiers explicitly', async () => {
   const { EXAMPLE } = await contracts()
-  assert.equal(EXAMPLE.databaseName, 'community_workshops')
-  assert.match(EXAMPLE.schema, /workshops/)
-  assert.match(EXAMPLE.schema, /capacity -> capacity: number/)
-  assert.match(EXAMPLE.question, /capacity/)
+  assert.equal(EXAMPLE.databaseName, 'company')
+  assert.match(EXAMPLE.schema, /^Tables:\n- employees\n/)
+  assert.match(EXAMPLE.schema, /salary -> salary: number/)
+  assert.match(EXAMPLE.schema, /Foreign keys:\n- employees\.department_id -> departments\.department_id$/)
+  assert.match(EXAMPLE.question, /average salary in each department/)
 })
