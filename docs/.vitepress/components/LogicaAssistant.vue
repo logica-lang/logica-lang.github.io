@@ -3,9 +3,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'v
 import { LogicaAssistant } from '../theme/logica/assistant.js'
 import { EXAMPLE, modelRecordURL } from '../theme/logica/contracts.js'
 import { handleComposerKeydown } from '../theme/logica/composer.js'
+import { normalizeSchema } from '../theme/logica/schema.js'
 
 // The prompt needs a database name; for the user's own tables, the schema and question carry the meaning.
 const OWN_DATABASE = 'database'
+const OWN_PLACEHOLDER = 'One table per line, e.g.\nemployees(employee_id, name, salary, department_id)\ndepartments(department_id, name)\n\nCREATE TABLE statements also work.'
 
 const mounted = ref(false), open = ref(false), state = ref('idle'), progress = ref(0), error = ref('')
 // schemaSource: 'none' | 'example' | 'own'. The example schema text is never shown; only its summary.
@@ -15,7 +17,7 @@ let assistant, previousFocus, nextId = 0
 const busy = computed(() => state.value === 'loading' || state.value === 'generating')
 const loaded = computed(() => state.value === 'ready' || state.value === 'generating')
 const percent = computed(() => Math.round(Math.max(0, Math.min(1, progress.value)) * 100))
-const schema = computed(() => schemaSource.value === 'example' ? EXAMPLE.schema : schemaSource.value === 'own' ? ownSchema.value : '')
+const schema = computed(() => schemaSource.value === 'example' ? EXAMPLE.schema : schemaSource.value === 'own' ? normalizeSchema(ownSchema.value) : '')
 const hasSchema = computed(() => Boolean(schema.value.trim()))
 const canSend = computed(() => state.value === 'ready' && hasSchema.value && question.value.trim())
 const status = computed(() => ({ idle: 'Not loaded', error: 'Not loaded', loading: `Loading ${percent.value}%`, ready: 'Ready', generating: 'Writing…' })[state.value])
@@ -180,8 +182,8 @@ onBeforeUnmount(() => {
             <button type="button" class="la-link" @click="doneEditing">Done</button>
           </template>
         </div>
-        <textarea v-if="editing" id="logica-schema" ref="schemaField" v-model="ownSchema" data-testid="database-schema" rows="4" :disabled="busy"
-          aria-label="Your tables and columns" placeholder="e.g. employees(name, salary, department_id)" spellcheck="false" autocapitalize="off" />
+        <textarea v-if="editing" id="logica-schema" ref="schemaField" v-model="ownSchema" data-testid="database-schema" rows="5" :disabled="busy"
+          aria-label="Your tables and columns" :placeholder="OWN_PLACEHOLDER" spellcheck="false" autocapitalize="off" />
         <div class="la-ask">
           <label for="logica-question" class="la-sr-only">Question</label>
           <textarea id="logica-question" ref="questionField" v-model="question" data-testid="question-input" rows="1" :disabled="busy"

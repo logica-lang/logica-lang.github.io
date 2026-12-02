@@ -21,7 +21,7 @@ Describe what you want to find in your data. **Ask Logica**, the assistant at th
 3. Ask a complete question. The assistant streams a Logica draft with a final `Report` predicate.
 4. Review the draft, then copy it. Nothing is executed automatically.
 
-The example uses a company salary database with `employees` and `departments` tables. Each request uses the current schema and that question; earlier chat turns are displayed for convenience but are not included in the model prompt.
+The example uses a company salary database with `employees` and `departments` tables. For your own tables, write one table per line, such as `employees(employee_id, name, salary, department_id)`, or paste `CREATE TABLE` statements. Columns named like `department_id` are linked to the matching table automatically. Each request uses the current schema and that question; earlier chat turns are displayed for convenience but are not included in the model prompt.
 
 ## Your data stays in the tab
 

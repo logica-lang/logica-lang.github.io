@@ -44,5 +44,5 @@ export function resolveModelRecord(record, configURL) {
 export const EXAMPLE = Object.freeze({
   databaseName: 'company',
   schema: 'Tables:\n- employees\n  - employee_id -> employee_id: number (primary key)\n  - name -> name: text\n  - job_title -> job_title: text\n  - salary -> salary: number\n  - hire_date -> hire_date: time\n  - department_id -> department_id: number\n- departments\n  - department_id -> department_id: number (primary key)\n  - name -> name: text\n  - location -> location: text\nForeign keys:\n- employees.department_id -> departments.department_id',
-  question: 'What is the average salary in each department? Show the department name and average salary, highest first.',
+  question: 'How many employees work in each department? Show the department name and the number of employees.',
 })
