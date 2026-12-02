@@ -60,19 +60,19 @@ async function send() {
   try {
     const result = await assistant.generate(input, { onText: text => { turn.text = text; scrollToEnd() } })
     turn.status = 'done'
-    if (!turn.text.trim()) turn.note = 'No draft returned. Try a more specific question.'
-    else if (result?.finishReason === 'length') turn.note = 'Draft may be cut off. Try a shorter schema or question.'
+    if (!turn.text.trim()) turn.note = 'No draft. Try rephrasing.'
+    else if (result?.finishReason === 'length') turn.note = 'May be cut off.'
   } catch (failure) {
     turn.status = 'done'
-    turn.note = failure.name === 'AbortError' ? 'Stopped. Press Start to load the model again.'
-      : failure.message.includes('context window') ? 'Schema and question are too long. Keep only the relevant tables.' : failure.message
+    turn.note = failure.name === 'AbortError' ? 'Stopped.'
+      : failure.message.includes('context window') ? 'Too long. Keep only the relevant tables.' : failure.message
   }
   scrollToEnd()
 }
 function stop() { assistant.cancel() }
 async function copy(turn) {
   try { await navigator.clipboard.writeText(turn.text); turn.copied = true; setTimeout(() => { turn.copied = false }, 2000) }
-  catch { turn.note = 'Copy is unavailable here. Select the text instead.' }
+  catch { turn.note = 'Copy failed.' }
 }
 onMounted(() => {
   assistant = new LogicaAssistant({ onState: value => { state.value = value },
@@ -99,15 +99,13 @@ onBeforeUnmount(() => {
 
       <div ref="transcript" class="la-body" data-testid="model-state" :data-state="state">
         <div v-if="state === 'idle' || state === 'error'" class="la-intro" :class="{ 'la-intro-top': turns.length }">
-          <p>Turn a question about your tables into a Logica query. Runs privately in your browser.</p>
-          <button type="button" class="la-start" data-testid="model-load" @click="start">{{ state === 'error' ? 'Try again' : 'Start' }} · 900 MB download</button>
+          <button type="button" class="la-start" data-testid="model-load" @click="start">{{ state === 'error' ? 'Retry' : 'Start' }}</button>
+          <span class="la-muted">900 MB, runs in your browser</span>
         </div>
         <div v-else-if="state === 'loading'" class="la-intro">
-          <p>Loading model… first time takes a few minutes.</p>
           <progress :value="percent" max="100" aria-label="Model loading progress" />
           <button type="button" class="la-link" data-testid="cancel" @click="stop">Cancel</button>
         </div>
-        <p v-else-if="!turns.length" class="la-hint">Paste your tables below, then ask a question. <button type="button" class="la-link" data-testid="use-example" @click="useExample">Try an example</button></p>
 
         <div role="log" aria-label="Questions and Logica drafts" class="la-turns">
           <article v-for="turn in turns" :key="turn.id" class="la-turn">
@@ -122,9 +120,9 @@ onBeforeUnmount(() => {
       </div>
 
       <form v-if="state === 'ready' || state === 'generating'" class="la-composer" @submit.prevent="send">
-        <label for="logica-schema" class="la-label">Schema</label>
+        <div class="la-schema-head"><label for="logica-schema">Schema</label><button type="button" class="la-link" data-testid="use-example" :disabled="busy" @click="useExample">Example</button></div>
         <textarea id="logica-schema" ref="schemaField" v-model="schema" data-testid="database-schema" rows="2" :disabled="busy"
-          :placeholder="EXAMPLE.schema" spellcheck="false" autocapitalize="off" @input="onSchemaInput" />
+          placeholder="Paste your tables and columns" spellcheck="false" autocapitalize="off" @input="onSchemaInput" />
         <div class="la-ask">
           <label for="logica-question" class="la-sr-only">Question</label>
           <textarea id="logica-question" ref="questionField" v-model="question" data-testid="question-input" rows="1" :disabled="busy"
@@ -133,7 +131,6 @@ onBeforeUnmount(() => {
           <button v-else type="submit" class="la-send" data-testid="generate" aria-label="Send" :disabled="!canSend">↑</button>
         </div>
       </form>
-      <p class="la-footer">Drafts can be wrong. Review before running.</p>
     </section>
 
     <button ref="launcher" class="la-launcher" type="button" aria-label="Ask Logica" aria-controls="logica-assistant-panel"
@@ -159,7 +156,6 @@ onBeforeUnmount(() => {
 .la-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
 .la-intro { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 30%; text-align: center; }
 .la-intro-top { margin: 0 0 20px; }
-.la-intro p, .la-hint { margin: 0; color: var(--vp-c-text-2); font-size: 13px; }
 .la-intro progress { width: 80%; height: 6px; accent-color: var(--la-accent); }
 .la-start { padding: 9px 18px; border-radius: 8px; background: var(--la-accent); color: white; font-weight: 600; cursor: pointer; }
 .la-start:hover { opacity: .9; }
@@ -169,16 +165,16 @@ onBeforeUnmount(() => {
 .la-question { margin: 0 0 8px auto; width: fit-content; max-width: 85%; padding: 8px 12px; border-radius: 12px; background: var(--vp-c-bg-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
 .la-turn pre { margin: 0; padding: 12px; border-radius: 8px; background: var(--vp-code-block-bg); font-family: var(--vp-font-family-mono); font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .la-copy { margin-top: 4px; font-size: 12px; }
-.la-muted { margin: 0; color: var(--vp-c-text-2); font-size: 13px; }
+.la-muted { margin: 0; font-size: 12px; color: var(--vp-c-text-2); font-size: 13px; }
 .la-note { margin: 6px 0 0; color: var(--vp-c-danger-1); font-size: 12px; overflow-wrap: anywhere; }
-.la-composer { padding: 10px 12px 0; border-top: 1px solid var(--vp-c-divider); }
-.la-label { display: block; margin: 0 0 4px 2px; font-size: 12px; color: var(--vp-c-text-2); }
+.la-composer { padding: 10px 12px 12px; border-top: 1px solid var(--vp-c-divider); }
+.la-schema-head { display: flex; justify-content: space-between; margin: 0 2px 4px; font-size: 12px; color: var(--vp-c-text-2); }
+.la-schema-head .la-link { font-size: 12px; }
 .la-composer textarea { display: block; width: 100%; resize: none; border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 7px 10px; background: var(--vp-c-bg); color: var(--vp-c-text-1); font: inherit; font-size: 13px; }
 #logica-schema { font-family: var(--vp-font-family-mono); font-size: 12px; resize: vertical; max-height: 200px; }
 .la-composer textarea:focus { outline: none; border-color: var(--la-accent); }
 .la-ask { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; }
 .la-send { flex-shrink: 0; width: 34px; height: 34px; border-radius: 8px; background: var(--la-accent); color: white; font-size: 15px; cursor: pointer; }
-.la-footer { margin: 0; padding: 8px 16px 10px; font-size: 11px; color: var(--vp-c-text-3); text-align: center; }
 .logica-assistant button:disabled { opacity: .4; cursor: not-allowed; }
 .logica-assistant button:focus-visible, .logica-assistant pre:focus-visible { outline: 2px solid var(--la-accent); outline-offset: 2px; }
 .la-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
